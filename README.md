@@ -12,26 +12,21 @@ A small .NET matrix algebra library built around **exact rational arithmetic** �
 
 ## Requirements
 
-- .NET Framework 4.8 (projects target v4.8)
-- Visual Studio with MSBuild, or standalone MSBuild (`F:\Programming\MSBuild\Current\Bin\MSBuild.exe` here)
+- [.NET 8 SDK or later](https://dotnet.microsoft.com/download) — projects target `net8.0` and use modern MSTest (v3)
 
 ## Building
 
-```powershell
-# Restore test packages (packages.config style — needs nuget.exe)
-nuget.exe restore UnitTests/UnitTests.csproj -PackagesDirectory packages
-
-# Build everything
-msbuild TSAMatrixProject.sln -p:Configuration=Debug
+```bash
+dotnet build
 ```
 
 ## Running the tests
 
-The bundled MSTest 1.1.18 adapter is too old for modern `vstest.console.exe`, so use the reflection-based runner (or run them from Visual Studio's Test Explorer):
-
-```powershell
-./run_tests.ps1
+```bash
+dotnet test
 ```
+
+Or run a single test class: `dotnet test --filter FullyQualifiedName~GaussianEliminationTests`
 
 ## API quick start
 
@@ -62,4 +57,5 @@ var rref = augmented.GaussJordanMatrix();    // [I | x]
 ## Notes
 
 - `RationalNumber` values are always stored in canonical form (lowest terms, positive denominator); equality and hashing compare canonical forms without mutating operands.
-- Build artifacts (`bin/`, `obj/`) and NuGet packages are gitignored.
+- The library is pure managed code with no platform-specific dependencies — it runs on Windows, Linux, and macOS.
+- To consume it from your own project: add a `ProjectReference`, or pack and install (`dotnet pack` produces a NuGet package).
