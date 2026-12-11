@@ -62,16 +62,11 @@ namespace TSAMatrixProject.Algebra {
             return ret;
         }
 
-        //TODO: Test these
         public static RationalNumber operator +(RationalNumber a, RationalNumber b) {
-            int aCross = a.numerator * b.divisor;
-            int bCross = b.numerator * a.divisor;
             int lcm = LCM(a.divisor, b.divisor);
-            //Console.WriteLine($"+op: {aCross}/{lcm} and {bCross}/{lcm}");
-            return new RationalNumber(aCross + bCross, lcm);
-            //ret.Reduce();
-            
-        } 
+            int num = a.numerator * (lcm / a.divisor) + b.numerator * (lcm / b.divisor);
+            return new RationalNumber(num, lcm);
+        }
 
         public static RationalNumber operator -(RationalNumber a, RationalNumber b) {
             RationalNumber c = new RationalNumber(b.numerator, b.divisor);
@@ -88,14 +83,21 @@ namespace TSAMatrixProject.Algebra {
             return a * b.Inverse();
         }
 
-        //reduces to lowest term
+        //reduces to lowest term and normalizes the sign (denominator always positive)
         private void Reduce() {
+            if (numerator == 0) {
+                divisor = 1;
+                return;
+            }
+            if (divisor < 0) {
+                numerator = -numerator;
+                divisor = -divisor;
+            }
             int gcf = GCF(numerator, divisor);
             if (gcf > 1) {
                 numerator /= gcf;
                 divisor /= gcf;
             }
-            if (gcf == 0) divisor = 0;
         }
 
         internal static int LCM(int a, int b) {
