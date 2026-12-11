@@ -41,8 +41,9 @@ namespace UnitTests {
             //Arrange
             int row = rand.Next(1, 10);
             int col = rand.Next(1, 10);
-            int rowIndex = rand.Next(1, row - 1);
-            int colIndex = rand.Next(1, col - 1);
+            // rand.Next(min, max) requires min < max, so clamp for tiny dimensions
+            int rowIndex = rand.Next(0, Math.Max(row - 1, 1));
+            int colIndex = rand.Next(0, Math.Max(col - 1, 1));
             IntegerMatrix m1 = new IntegerMatrix(row, col);
             //Act
             m1.Replace(rowIndex, colIndex, 5); //value doesnt matter just cant be zero

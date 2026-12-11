@@ -105,30 +105,42 @@ namespace TSAMatrixProject.Algebra {
         }
 
         internal static int GCF(int a, int b) {
-            // Everything divides 0  
-            if (a < 0) a *= -1;
-            if (b < 0) b *= -1;
-            if (a == 0 || b == 0)
-                return 0;
+            if (a < 0) a = -a;
+            if (b < 0) b = -b;
+            while (b != 0) {
+                int remainder = a % b;
+                a = b;
+                b = remainder;
+            }
+            return a;
+        }
 
-            // base case 
-            if (a == b)
-                return a;
-
-            // a is greater 
-            if (a > b)
-                return GCF(a - b, b);
-            return GCF(a, b - a);
+        // Canonical form: lowest terms with a positive denominator.
+        private void Normalize(out int num, out int den) {
+            if (numerator == 0) {
+                num = 0;
+                den = 1;
+                return;
+            }
+            num = divisor < 0 ? -numerator : numerator;
+            den = divisor < 0 ? -divisor : divisor;
+            int gcf = GCF(num, den);
+            if (gcf > 1) {
+                num /= gcf;
+                den /= gcf;
+            }
         }
 
         public override bool Equals(object obj) {
-            if (obj is RationalNumber) {
-                RationalNumber other = (RationalNumber)obj;
-                other.Reduce();
-                this.Reduce();
-                return (this.divisor == other.divisor && this.numerator == other.numerator);
-            }
-            return false;
+            if (!(obj is RationalNumber other)) return false;
+            Normalize(out int aNum, out int aDen);
+            Normalize(out int bNum, out int bDen);
+            return aNum == bNum && aDen == bDen;
+        }
+
+        public override int GetHashCode() {
+            Normalize(out int num, out int den);
+            return unchecked(num * 397 ^ den);
         }
 
         public override string ToString()

@@ -179,17 +179,27 @@ namespace TSAMatrixProject
         }
 
         public override bool Equals(object obj) {
-            if (!this.GetType().Equals(obj.GetType())) return false;
-            else {
-                Matrix<T> other = (Matrix<T>)obj;
-                if (!SizeParity(this, other)) return false;
-                for (int i = 0; i < row; i++) {
-                    for (int j = 0; j <col; j++) {
-                        if (!this.Get(i, j).Equals(other.Get(i, j))) return false;
-                    }
+            if (!(obj is Matrix<T> other)) return false;
+            if (GetType() != other.GetType()) return false;
+            if (!SizeParity(this, other)) return false;
+            for (int i = 0; i < row; i++) {
+                for (int j = 0; j < col; j++) {
+                    if (!Get(i, j).Equals(other.Get(i, j))) return false;
                 }
             }
             return true;
+        }
+
+        public override int GetHashCode() {
+            unchecked {
+                int hash = RowSize * 397 ^ ColumnSize;
+                for (int i = 0; i < row; i++) {
+                    for (int j = 0; j < col; j++) {
+                        hash = hash * 397 ^ Get(i, j).GetHashCode();
+                    }
+                }
+                return hash;
+            }
         }
 
         //TODO: determine the reference value properties of this
@@ -207,8 +217,8 @@ namespace TSAMatrixProject
             return Generate(mRep);
         }
 
-        //TODO: Test this.
         public Matrix<T> RemoveRow(int index) {
+            if (index < 0 || index >= row) throw new ArgumentException("Row index is out of bounds.", nameof(index));
             T[,] map = new T[row - 1, col];
             
             for(int i = 0; i < RowSize; i++) {
@@ -226,8 +236,8 @@ namespace TSAMatrixProject
                  
         }
 
-        //TODO: Test this.
         public Matrix<T> RemoveColumn(int index) {
+            if (index < 0 || index >= col) throw new ArgumentException("Column index is out of bounds.", nameof(index));
             T[,] map = new T[row, col - 1];
 
             for (int i = 0; i < RowSize; i++) {
